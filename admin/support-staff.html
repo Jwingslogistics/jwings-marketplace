@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="icon" type="image/png" href="/assets/images/jwings-logo.png" />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Support staff — JWings Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy-900: #0f1a5c; --navy-700: #1a237e; --orange-500: #f57c00; --ink: #1c1f2e;
+    --muted: #666a80; --line: #e6e8f0; --bg: #f7f8fc; --white: #ffffff; --success: #1e9e6a; --danger: #d64545;
+    --font-display: "Fraunces", Georgia, serif;
+    --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-body); color: var(--ink); background: var(--bg); }
+  a { text-decoration: none; color: inherit; }
+
+  .shell { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+  @media (max-width: 800px) { .shell { grid-template-columns: 1fr; } .side { display: none; } }
+
+  .side { background: var(--navy-900); color: var(--white); padding: 24px 18px; display: flex; flex-direction: column; }
+  .side-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 32px; padding: 0 6px; }
+  .side-logo img { width: 26px; height: 26px; }
+  .side-logo span { font-weight: 700; font-size: 14.5px; }
+  .side nav { display: flex; flex-direction: column; gap: 4px; }
+  .side nav a { padding: 10px 12px; border-radius: 8px; font-size: 14px; color: rgba(255,255,255,0.75); }
+  .side nav a.active, .side nav a:hover { background: rgba(255,255,255,0.1); color: var(--white); }
+  .side-foot { margin-top: auto; }
+  .logout-btn { background: none; border: none; color: rgba(255,255,255,0.6); font-size: 13px; cursor: pointer; font-family: var(--font-body); padding: 10px 12px; }
+  .logout-btn:hover { color: var(--white); }
+
+  .main { padding: 32px 4vw 64px; min-width: 0; }
+  .top-row h1 { font-family: var(--font-display); font-size: 24px; color: var(--navy-900); }
+  .top-row p { color: var(--muted); font-size: 13.5px; margin-top: 4px; max-width: 620px; line-height: 1.5; }
+
+  .card { background: var(--white); border: 1px solid var(--line); border-radius: 16px; padding: 20px; margin-top: 20px; }
+  .card h2 { font-size: 15px; margin-bottom: 4px; color: var(--navy-900); }
+  .card .hint { color: var(--muted); font-size: 13px; margin-bottom: 14px; line-height: 1.5; }
+  .add-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .add-row input { flex: 1; min-width: 240px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; font-family: var(--font-body); }
+
+  .btn { padding: 9px 16px; border-radius: 8px; border: none; font-size: 13px; font-weight: 600; cursor: pointer; font-family: var(--font-body); }
+  .btn:disabled { opacity: 0.55; cursor: default; }
+  .btn-primary { background: var(--navy-900); color: var(--white); }
+  .btn-primary:hover:not(:disabled) { background: var(--navy-700); }
+  .btn-approve { background: #e9f9f1; color: var(--success); }
+  .btn-approve:hover:not(:disabled) { background: #d6f3e6; }
+  .btn-remove { background: #fdecea; color: var(--danger); }
+  .btn-remove:hover:not(:disabled) { background: #fadbd8; }
+
+  .panel { background: var(--white); border: 1px solid var(--line); border-radius: 16px; padding: 8px 20px 12px; overflow-x: auto; margin-top: 12px; }
+  table { width: 100%; border-collapse: collapse; min-width: 640px; }
+  th { text-align: left; font-size: 11px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.4px; padding: 12px 10px 8px; border-bottom: 1px solid var(--line); }
+  td { padding: 12px 10px; border-bottom: 1px solid var(--line); font-size: 13.5px; vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  .strong { font-weight: 600; }
+  .sub { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .empty { text-align: center; padding: 28px 16px; color: var(--muted); font-size: 13.5px; }
+  .section-title { margin-top: 28px; font-size: 14px; font-weight: 700; color: var(--navy-900); }
+  .count { color: var(--muted); font-weight: 500; margin-left: 4px; }
+
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--white); padding: 12px 18px; border-radius: 10px; font-size: 13.5px; display: none; max-width: 90vw; z-index: 100; }
+  .toast.show { display: block; }
+  .toast.error { background: var(--danger); }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <aside class="side">
+    <div class="side-logo">
+      <img src="/assets/images/jwings-logo.png" alt="JWings" />
+      <span>JWings Admin</span>
+    </div>
+    <nav>
+      <a href="/admin/dashboard.html">Overview</a>
+      <a href="/admin/deliveries.html">Deliveries</a>
+      <a class="active" href="/admin/support-staff.html">Support staff</a>
+      <a href="/admin/users.html">Users</a>
+      <a href="/admin/vendors.html">Vendors</a>
+      <a href="/admin/riders.html">Riders</a>
+      <a href="/admin/customers.html">Customers</a>
+    </nav>
+    <div class="side-foot">
+      <button class="logout-btn" id="logoutBtn">Log out</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="top-row">
+      <h1>Support staff</h1>
+      <p>Support staff sign up themselves on the staff signup page and can log in straight away, but their account does nothing until you approve it here. Only approve people you know.</p>
+    </div>
+
+    <div class="card">
+      <h2>Staff signup link</h2>
+      <p class="hint">Send this link to the people who should join support:</p>
+      <div class="add-row">
+        <input type="text" id="signupLink" readonly />
+        <button class="btn btn-primary" id="copyBtn">Copy link</button>
+      </div>
+    </div>
+
+    <div class="section-title">Waiting for approval<span class="count" id="pendingCount"></span></div>
+    <div class="panel">
+      <table id="pendingTable" style="display:none;">
+        <thead><tr><th>Name</th><th>Contact</th><th>Added</th><th>Actions</th></tr></thead>
+        <tbody id="pendingBody"></tbody>
+      </table>
+      <div class="empty" id="pendingEmpty">Loading...</div>
+    </div>
+
+    <div class="section-title">Approved support staff<span class="count" id="activeCount"></span></div>
+    <div class="panel">
+      <table id="activeTable" style="display:none;">
+        <thead><tr><th>Name</th><th>Contact</th><th>Approved</th><th>Actions</th></tr></thead>
+        <tbody id="activeBody"></tbody>
+      </table>
+      <div class="empty" id="activeEmpty">Loading...</div>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="/shared/supabase-client.js"></script>
+<script>
+  const session = window.JWingsDB.getSession();
+  if (!session) window.location.href = "/admin/login.html?redirect=/admin/support-staff.html";
+
+  let staff = [];
+
+  function esc(v) {
+    return String(v == null ? "" : v)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function date(v) { return v ? new Date(v).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : "—"; }
+
+  let toastTimer = null;
+  function toast(message, isError) {
+    const el = document.getElementById("toast");
+    el.textContent = message;
+    el.className = "toast show" + (isError ? " error" : "");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.className = "toast"; }, 4500);
+  }
+
+  async function load() {
+    staff = await window.JWingsDB.select(
+      "support_staff",
+      "select=*,profiles!profile_id(full_name,email,phone)&order=created_at.desc",
+      session.access_token
+    );
+    render();
+  }
+
+  function rowHtml(s, pending) {
+    const p = s.profiles || {};
+    const actions = pending
+      ? `<button class="btn btn-approve" data-approve="${esc(s.profile_id)}">Approve</button>
+         <button class="btn btn-remove" data-remove="${esc(s.profile_id)}">Reject</button>`
+      : `<button class="btn btn-remove" data-remove="${esc(s.profile_id)}">Remove</button>`;
+    return `<tr>
+      <td class="strong">${esc(p.full_name || "—")}</td>
+      <td>${esc(p.email || "—")}<span class="sub">${esc(p.phone || "")}</span></td>
+      <td>${esc(date(pending ? s.created_at : s.approved_at))}</td>
+      <td><div class="actions">${actions}</div></td>
+    </tr>`;
+  }
+
+  function fill(prefix, rows, pending) {
+    const table = document.getElementById(prefix + "Table");
+    const empty = document.getElementById(prefix + "Empty");
+    document.getElementById(prefix + "Count").textContent = rows.length ? "(" + rows.length + ")" : "";
+    if (!rows.length) {
+      table.style.display = "none";
+      empty.style.display = "block";
+      empty.textContent = pending ? "Nobody is waiting for approval." : "No approved support staff yet.";
+      return;
+    }
+    empty.style.display = "none";
+    table.style.display = "table";
+    document.getElementById(prefix + "Body").innerHTML = rows.map(s => rowHtml(s, pending)).join("");
+  }
+
+  function render() {
+    fill("pending", staff.filter(s => !s.approved), true);
+    fill("active", staff.filter(s => s.approved), false);
+    document.querySelectorAll("[data-approve]").forEach(b => b.addEventListener("click", () => act(b, "admin_approve_support_staff", b.dataset.approve, "Approved. They can use the support dashboard now.")));
+    document.querySelectorAll("[data-remove]").forEach(b => b.addEventListener("click", () => {
+      if (!window.confirm("Reject or remove this person from support staff? Their account goes back to a normal customer account with no staff access.")) return;
+      act(b, "admin_remove_support_staff", b.dataset.remove, "Removed from support staff.");
+    }));
+  }
+
+  const signupUrl = window.location.origin + "/support/signup.html";
+  document.getElementById("signupLink").value = signupUrl;
+  document.getElementById("copyBtn").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(signupUrl);
+      toast("Link copied.");
+    } catch (err) {
+      document.getElementById("signupLink").select();
+      toast("Press Ctrl+C to copy the link.");
+    }
+  });
+
+  async function act(btn, fn, profileId, okMessage) {
+    btn.disabled = true;
+    try {
+      await window.JWingsDB.rpc(fn, { p_profile_id: profileId }, session.access_token);
+      toast(okMessage);
+      await load();
+    } catch (err) {
+      toast(err.message || "Something went wrong.", true);
+      btn.disabled = false;
+    }
+  }
+
+  document.getElementById("logoutBtn").addEventListener("click", async () => {
+    try { await window.JWingsDB.signOut(session.access_token); } catch (e) { /* ignore */ }
+    window.JWingsDB.clearSession();
+    window.location.href = "/admin/login.html";
+  });
+
+  async function init() {
+    const profile = await window.JWingsDB.getMyProfile(session.access_token);
+    if (!profile || profile.role !== "admin") {
+      window.location.href = "/admin/login.html";
+      return;
+    }
+    try { await load(); }
+    catch (err) {
+      document.getElementById("pendingEmpty").textContent = "Couldn't load support staff.";
+      document.getElementById("activeEmpty").textContent = "";
+    }
+  }
+
+  init();
+</script>
+</body>
+</html>

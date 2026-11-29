@@ -36,8 +36,8 @@
         <span>JWings Logistics</span>
       </div>
 
-      <h2>Admin log in</h2>
-      <p class="subtitle">Enter your admin email and password.</p>
+      <h2>Staff log in</h2>
+      <p class="subtitle">Admins and support staff, enter your email and password.</p>
 
       <div class="error-banner" id="errorBanner"></div>
 
@@ -56,6 +56,8 @@
 
         <button type="submit" class="btn-primary" id="submitBtn">Log in</button>
       </form>
+
+      <p class="foot-note">New support staff? <a href="/support/signup.html">Sign up here</a></p>
     </div>
   </div>
 
@@ -63,6 +65,7 @@
 
 <script src="/shared/supabase-client.js"></script>
 <script>
+  const STAFF_HOME = { admin: "/admin/dashboard.html", support: "/support/dashboard.html" };
   const errorBanner = document.getElementById("errorBanner");
   const submitBtn = document.getElementById("submitBtn");
 
@@ -89,8 +92,8 @@
     if (!existing) return;
     try {
       const profile = await window.JWingsDB.getMyProfile(existing.access_token);
-      if (profile && profile.role === "admin") {
-        window.location.href = "/admin/dashboard.html";
+      if (profile && STAFF_HOME[profile.role]) {
+        window.location.href = STAFF_HOME[profile.role];
       }
     } catch (err) { /* stay on login page */ }
   })();
@@ -110,17 +113,18 @@
       window.JWingsDB.saveSession(result);
 
       const profile = await window.JWingsDB.getMyProfile(result.access_token);
-      if (!profile || profile.role !== "admin") {
+      if (!profile || !STAFF_HOME[profile.role]) {
         try { await window.JWingsDB.signOut(result.access_token); } catch (err) { /* ignore */ }
         window.JWingsDB.clearSession();
-        throw new Error("This login is for admins only.");
+        throw new Error("This login is for staff only.");
       }
 
       const params = new URLSearchParams(window.location.search);
       const redirectTo = params.get("redirect");
-      window.location.href = (redirectTo && redirectTo.startsWith("/admin/") && !redirectTo.startsWith("//"))
+      const allowedPrefix = profile.role === "admin" ? "/admin/" : "/support/";
+      window.location.href = (redirectTo && redirectTo.startsWith(allowedPrefix) && !redirectTo.startsWith("//"))
         ? redirectTo
-        : "/admin/dashboard.html";
+        : STAFF_HOME[profile.role];
     } catch (err) {
       showError(err.message || "Couldn't log in. Check your details and try again.");
       submitBtn.disabled = false;

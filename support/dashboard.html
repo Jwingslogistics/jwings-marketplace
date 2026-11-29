@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Support — JWings</title>
+<link rel="icon" type="image/png" href="/assets/images/jwings-logo.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy-900: #0f1a5c; --navy-700: #1a237e; --orange-500: #f57c00;
+    --ink: #1c1f2e; --muted: #666a80; --line: #e6e8f0; --bg: #f7f8fc; --white: #ffffff;
+    --success: #1e9e6a; --danger: #d64545;
+    --font-display: "Fraunces", Georgia, serif;
+    --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-body); color: var(--ink); background: var(--bg); }
+
+  .topbar { background: var(--navy-900); color: var(--white); padding: 14px 4vw; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 14.5px; }
+  .brand img { width: 26px; height: 26px; }
+  .brand small { font-weight: 500; opacity: 0.7; margin-left: 4px; }
+  .logout-btn { background: none; border: 1px solid rgba(255,255,255,0.35); color: var(--white); font-size: 13px; cursor: pointer; font-family: var(--font-body); padding: 7px 14px; border-radius: 8px; }
+  .logout-btn:hover { background: rgba(255,255,255,0.1); }
+
+  .main { padding: 28px 4vw 64px; }
+  .head h1 { font-family: var(--font-display); font-size: 24px; color: var(--navy-900); }
+  .head p { color: var(--muted); font-size: 13.5px; margin-top: 4px; }
+
+  .bar { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin: 20px 0 16px; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tab { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--white); font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; font-family: var(--font-body); }
+  .tab.active { background: var(--navy-900); border-color: var(--navy-900); color: var(--white); }
+  .tab .count { margin-left: 6px; opacity: 0.75; font-weight: 500; }
+  .search { padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 13.5px; font-family: var(--font-body); min-width: 240px; background: var(--white); }
+
+  .panel { background: var(--white); border: 1px solid var(--line); border-radius: 16px; padding: 8px 20px 12px; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 760px; }
+  th { text-align: left; font-size: 11px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.4px; padding: 12px 10px 8px; border-bottom: 1px solid var(--line); }
+  td { padding: 12px 10px; border-bottom: 1px solid var(--line); font-size: 13.5px; vertical-align: top; }
+  tr.row:hover { background: #fafbff; cursor: pointer; }
+  .strong { font-weight: 600; white-space: nowrap; }
+  .sub { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .muted { color: var(--muted); }
+  .empty { text-align: center; padding: 40px 16px; color: var(--muted); font-size: 13.5px; }
+
+  .pill { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11.5px; font-weight: 600; white-space: nowrap; background: #e8ecfb; color: var(--navy-700); }
+  .pill.warn { background: #fff4e5; color: var(--orange-500); }
+  .pill.ok { background: #e9f9f1; color: var(--success); }
+  .pill.bad { background: #fdecea; color: var(--danger); }
+
+  .detail td { background: #fafbff; padding: 14px 18px; }
+  .detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 24px; margin-bottom: 12px; }
+  .detail-grid b { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); margin-bottom: 2px; }
+  .timeline { border-top: 1px solid var(--line); padding-top: 10px; font-size: 13px; }
+  .timeline div { padding: 3px 0; }
+
+  .assign { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+  .assign select { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; font-family: var(--font-body); background: var(--white); max-width: 260px; }
+  .btn-assign { padding: 8px 14px; border-radius: 8px; border: none; font-size: 13px; font-weight: 600; cursor: pointer; font-family: var(--font-body); background: var(--navy-900); color: var(--white); }
+  .btn-assign:hover:not(:disabled) { background: var(--navy-700); }
+  .btn-assign:disabled { opacity: 0.55; cursor: default; }
+
+  .gate { background: var(--white); border: 1px solid var(--line); border-radius: 16px; padding: 28px 24px; margin-top: 24px; max-width: 520px; }
+  .gate h2 { font-family: var(--font-display); font-size: 18px; color: var(--navy-900); margin-bottom: 8px; }
+  .gate p { color: var(--muted); font-size: 14px; line-height: 1.5; }
+
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--white); padding: 12px 18px; border-radius: 10px; font-size: 13.5px; display: none; max-width: 90vw; z-index: 100; }
+  .toast.show { display: block; }
+  .toast.error { background: var(--danger); }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><img src="/assets/images/jwings-logo.png" alt="JWings" /><span>JWings Support <small>staff</small></span></div>
+  <button class="logout-btn" id="logoutBtn">Log out</button>
+</header>
+
+<main class="main">
+  <div class="head">
+    <h1>Customer support</h1>
+    <p>Look up deliveries, orders, customers and riders. Open a delivery to assign it to a rider. Everything else here is view-only.</p>
+  </div>
+
+  <div class="gate" id="gate" style="display:none;">
+    <h2>Waiting for admin approval</h2>
+    <p>Your support account has been added but an admin hasn't approved it yet. Once they do, refresh this page and you'll have access.</p>
+  </div>
+
+  <div class="bar">
+    <div class="tabs" id="tabs"></div>
+    <input class="search" id="search" type="search" placeholder="Search this tab..." />
+  </div>
+
+  <div class="panel">
+    <table id="table" style="display:none;"><thead id="thead"></thead><tbody id="tbody"></tbody></table>
+    <div class="empty" id="empty">Loading...</div>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script src="/shared/supabase-client.js"></script>
+<script>
+  const session = window.JWingsDB.getSession();
+  if (!session) window.location.href = "/admin/login.html?redirect=/support/dashboard.html";
+
+  const STATUS_LABELS = {
+    order_received: "Needs a rider", rider_assigned: "Rider assigned", picked_up: "Picked up",
+    in_transit: "In transit", arriving_soon: "Arriving soon", delivered: "Delivered", cancelled: "Cancelled",
+  };
+
+  let shipments = [], orders = [], people = [], riders = [];
+  let peopleById = {}, ridersById = {};
+  let activeTab = "deliveries";
+  const expanded = new Set();
+  const eventsCache = {};
+
+  function esc(v) {
+    return String(v == null ? "" : v)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function money(amount, currency) {
+    const symbol = currency === "NGN" || !currency ? "₦" : currency + " ";
+    return symbol + Number(amount || 0).toLocaleString();
+  }
+  function date(v) { return v ? new Date(v).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : "—"; }
+  function label(s) { return STATUS_LABELS[s] || String(s || "").replace(/_/g, " "); }
+  function statusClass(s) {
+    if (s === "delivered") return "ok";
+    if (s === "cancelled") return "bad";
+    if (s === "order_received" || s === "rider_assigned") return "warn";
+    return "";
+  }
+  function person(id) { return peopleById[id] || null; }
+  function riderName(rider) {
+    if (!rider) return "—";
+    const p = person(rider.profile_id);
+    return (p && p.full_name ? p.full_name : "Rider") + " (" + rider.rider_code + ")";
+  }
+
+  const TABS = {
+    deliveries: {
+      label: "Deliveries",
+      rows: () => shipments,
+      head: ["Tracking ID", "Route", "Status", "Rider", "Created"],
+      cells: s => [
+        `<span class="strong">${esc(s.tracking_id)}</span><span class="sub">${esc(s.payment_status || "unpaid")}</span>`,
+        `${esc(s.pickup_address)}<span class="sub">to ${esc(s.dropoff_address)}</span>`,
+        `<span class="pill ${statusClass(s.status)}">${esc(label(s.status))}</span>`,
+        esc(riderName(ridersById[s.rider_id])),
+        esc(date(s.created_at)),
+      ],
+      text: s => [s.tracking_id, s.pickup_address, s.dropoff_address, s.recipient_name, s.recipient_phone, label(s.status), riderName(ridersById[s.rider_id])],
+      detail: s => {
+        const sender = person(s.sender_id);
+        let assignHtml = "";
+        if (s.status === "order_received" || s.status === "rider_assigned") {
+          if (s.payment_status !== "paid") {
+            assignHtml = `<div class="assign"><span class="muted">Waiting for payment before a rider can be assigned.</span></div>`;
+          } else {
+            const options = riders
+              .filter(r => r.status === "active" && r.id !== s.rider_id)
+              .map(r => `<option value="${esc(r.id)}">${esc(riderName(r))}${r.is_online ? " • online" : ""}</option>`).join("");
+            assignHtml = options
+              ? `<div class="assign">
+                   <select data-select="${esc(s.id)}"><option value="">Choose a rider</option>${options}</select>
+                   <button class="btn-assign" data-assign="${esc(s.id)}">${s.rider_id ? "Reassign" : "Assign rider"}</button>
+                 </div>`
+              : `<div class="assign"><span class="muted">No active riders available.</span></div>`;
+          }
+        }
+        return assignHtml + `<div class="detail-grid">
+            <div><b>Recipient</b>${esc(s.recipient_name || "—")}<span class="sub">${esc(s.recipient_phone || "")}</span></div>
+            <div><b>Sender</b>${esc(sender ? sender.full_name : "—")}<span class="sub">${esc(sender ? (sender.phone || sender.email || "") : "")}</span></div>
+            <div><b>Package</b>${esc(s.package_type || "—")}${s.package_weight_kg ? `<span class="sub">${esc(s.package_weight_kg)} kg</span>` : ""}</div>
+            <div><b>Delivery fee</b>${esc(money(s.delivery_fee, s.currency))}<span class="sub">${esc(s.delivery_type || "")}</span></div>
+            <div><b>Instructions</b>${esc(s.special_instructions || "None")}</div>
+          </div>
+          <div class="timeline" id="tl-${esc(s.id)}">Loading history...</div>`;
+      },
+      onOpen: loadTimeline,
+      id: s => s.id,
+    },
+    orders: {
+      label: "Orders",
+      rows: () => orders,
+      head: ["Order", "Customer", "Status", "Payment", "Total", "Created"],
+      cells: o => {
+        const c = person(o.customer_id);
+        return [
+          `<span class="strong">${esc(o.order_number || String(o.id).slice(0, 8))}</span>`,
+          `${esc(c ? c.full_name : "—")}<span class="sub">${esc(c ? (c.phone || c.email || "") : "")}</span>`,
+          `<span class="pill ${statusClass(o.status)}">${esc(label(o.status))}</span>`,
+          `<span class="pill ${o.payment_status === "paid" ? "ok" : "warn"}">${esc(o.payment_status || "unpaid")}</span>`,
+          esc(money(o.total, o.buyer_currency)),
+          esc(date(o.created_at)),
+        ];
+      },
+      text: o => { const c = person(o.customer_id); return [o.order_number, o.status, o.payment_status, c && c.full_name, c && c.email, c && c.phone]; },
+      id: o => o.id,
+    },
+    customers: {
+      label: "Customers",
+      rows: () => people.filter(p => p.role === "customer"),
+      head: ["Name", "Email", "Phone", "Status", "Joined"],
+      cells: p => [
+        `<span class="strong">${esc(p.full_name || "—")}</span>`, esc(p.email || "—"), esc(p.phone || "—"),
+        `<span class="pill ${p.status === "active" ? "ok" : "bad"}">${esc(p.status)}</span>`, esc(date(p.created_at)),
+      ],
+      text: p => [p.full_name, p.email, p.phone],
+      id: p => p.id,
+    },
+    riders: {
+      label: "Riders",
+      rows: () => riders,
+      head: ["Rider", "Phone", "Vehicle", "Area", "Status"],
+      cells: r => {
+        const p = person(r.profile_id);
+        return [
+          `<span class="strong">${esc(p && p.full_name ? p.full_name : "Rider")}</span><span class="sub">${esc(r.rider_code)}</span>`,
+          esc(p ? (p.phone || "—") : "—"),
+          `${esc(r.vehicle_type || "—")}<span class="sub">${esc(r.vehicle_plate || "")}</span>`,
+          esc([r.area_lga, r.area_state].filter(Boolean).join(", ") || "—"),
+          `<span class="pill ${r.status === "active" ? "ok" : "warn"}">${esc(r.status)}</span> <span class="pill ${r.is_online ? "ok" : ""}">${r.is_online ? "online" : "offline"}</span>`,
+        ];
+      },
+      text: r => { const p = person(r.profile_id); return [p && p.full_name, p && p.phone, r.rider_code, r.vehicle_plate, r.area_lga, r.area_state]; },
+      id: r => r.id,
+    },
+  };
+
+  async function loadTimeline(s) {
+    const box = document.getElementById("tl-" + s.id);
+    if (!box) return;
+    try {
+      if (!eventsCache[s.id]) {
+        eventsCache[s.id] = await window.JWingsDB.select(
+          "shipment_events", "select=*&shipment_id=eq." + encodeURIComponent(s.id) + "&order=created_at.asc", session.access_token
+        );
+      }
+      const events = eventsCache[s.id];
+      box.innerHTML = events.length
+        ? events.map(e => `<div><b>${esc(label(e.status))}</b> <span class="muted">· ${esc(date(e.created_at))}${e.note ? " · " + esc(e.note) : ""}</span></div>`).join("")
+        : `<span class="muted">No history yet.</span>`;
+    } catch (err) {
+      box.textContent = "Couldn't load history.";
+    }
+  }
+
+  function render() {
+    const tabsEl = document.getElementById("tabs");
+    tabsEl.innerHTML = Object.entries(TABS).map(([key, t]) =>
+      `<button class="tab ${key === activeTab ? "active" : ""}" data-tab="${key}">${t.label}<span class="count">${t.rows().length}</span></button>`
+    ).join("");
+    tabsEl.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => { activeTab = b.dataset.tab; expanded.clear(); render(); }));
+
+    const tab = TABS[activeTab];
+    const q = document.getElementById("search").value.trim().toLowerCase();
+    const rows = tab.rows().filter(r => !q || tab.text(r).some(v => String(v || "").toLowerCase().includes(q)));
+
+    const table = document.getElementById("table"), empty = document.getElementById("empty");
+    if (!rows.length) {
+      table.style.display = "none"; empty.style.display = "block";
+      empty.textContent = q ? "Nothing matches your search." : "Nothing here yet.";
+      return;
+    }
+    empty.style.display = "none"; table.style.display = "table";
+    document.getElementById("thead").innerHTML = "<tr>" + tab.head.map(h => `<th>${h}</th>`).join("") + "</tr>";
+    document.getElementById("tbody").innerHTML = rows.map(r => {
+      const id = tab.id(r);
+      const main = `<tr class="row" data-id="${esc(id)}">${tab.cells(r).map(c => `<td>${c}</td>`).join("")}</tr>`;
+      const open = tab.detail && expanded.has(id);
+      return main + (open ? `<tr class="detail"><td colspan="${tab.head.length}">${tab.detail(r)}</td></tr>` : "");
+    }).join("");
+
+    if (tab.detail) {
+      document.querySelectorAll("#tbody tr.row").forEach(tr => tr.addEventListener("click", () => {
+        const id = tr.dataset.id;
+        if (expanded.has(id)) expanded.delete(id); else expanded.add(id);
+        render();
+        const row = rows.find(r => String(tab.id(r)) === id);
+        if (row && expanded.has(id) && tab.onOpen) tab.onOpen(row);
+      }));
+      rows.filter(r => expanded.has(tab.id(r))).forEach(r => tab.onOpen && tab.onOpen(r));
+      document.querySelectorAll("[data-assign]").forEach(b => b.addEventListener("click", () => assign(b)));
+    }
+  }
+
+  let toastTimer = null;
+  function toast(message, isError) {
+    const el = document.getElementById("toast");
+    el.textContent = message;
+    el.className = "toast show" + (isError ? " error" : "");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.className = "toast"; }, 4500);
+  }
+
+  async function assign(btn) {
+    const shipmentId = btn.dataset.assign;
+    const select = document.querySelector('[data-select="' + shipmentId + '"]');
+    const riderId = select ? select.value : "";
+    if (!riderId) { toast("Choose a rider first.", true); return; }
+
+    btn.disabled = true;
+    const original = btn.textContent;
+    btn.textContent = "Saving...";
+    try {
+      await window.JWingsDB.rpc("admin_assign_shipment", { p_shipment_id: shipmentId, p_rider_id: riderId }, session.access_token);
+      delete eventsCache[shipmentId];
+      shipments = await window.JWingsDB.select("shipments", "select=*&order=created_at.desc&limit=300", session.access_token);
+      toast("Delivery assigned. The rider has been notified.");
+      render();
+    } catch (err) {
+      toast(err.message || "Couldn't assign this delivery.", true);
+      btn.disabled = false;
+      btn.textContent = original;
+    }
+  }
+
+  async function init() {
+    const profile = await window.JWingsDB.getMyProfile(session.access_token);
+    if (!profile || !["support", "admin"].includes(profile.role)) {
+      window.location.href = "/admin/login.html";
+      return;
+    }
+    if (profile.role === "support") {
+      let approved = false;
+      try {
+        // Row-level security only returns this person's own row.
+        const rows = await window.JWingsDB.select("support_staff", "select=approved", session.access_token);
+        approved = rows.length > 0 && rows[0].approved === true;
+      } catch (err) { approved = false; }
+      if (!approved) {
+        document.getElementById("gate").style.display = "block";
+        document.querySelector(".bar").style.display = "none";
+        document.querySelector(".panel").style.display = "none";
+        return;
+      }
+    }
+    try {
+      [shipments, orders, people, riders] = await Promise.all([
+        window.JWingsDB.select("shipments", "select=*&order=created_at.desc&limit=300", session.access_token),
+        window.JWingsDB.select("orders", "select=id,order_number,customer_id,status,payment_status,total,buyer_currency,created_at&order=created_at.desc&limit=300", session.access_token),
+        window.JWingsDB.rpc("support_people", {}, session.access_token),
+        window.JWingsDB.rpc("support_riders", {}, session.access_token),
+      ]);
+      peopleById = Object.fromEntries(people.map(p => [p.id, p]));
+      ridersById = Object.fromEntries(riders.map(r => [r.id, r]));
+      render();
+    } catch (err) {
+      document.getElementById("empty").textContent = "Couldn't load data. Please refresh.";
+    }
+  }
+
+  document.getElementById("search").addEventListener("input", render);
+  document.getElementById("logoutBtn").addEventListener("click", async () => {
+    try { await window.JWingsDB.signOut(session.access_token); } catch (e) { /* ignore */ }
+    window.JWingsDB.clearSession();
+    window.location.href = "/admin/login.html";
+  });
+
+  init();
+</script>
+</body>
+</html>
