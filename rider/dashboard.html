@@ -518,6 +518,7 @@
         session.access_token
       );
 
+      await refreshChatUnread();
       document.getElementById("statActive").textContent = jobs.length;
       activeCount = jobs.length;
       document.getElementById("activeCount").textContent = jobs.length > 0 ? String(jobs.length) : "";
@@ -525,7 +526,7 @@
       if (jobs.length === 0) {
         container.innerHTML = `<div class="empty-mini"><div class="icon">🚴</div><p>No active deliveries right now.</p></div>`;
       } else {
-        const sig = jobs.map((j) => `${j.id}:${j.status}:${j.pickup_warned_at ? 1 : 0}`).join("|");
+        const sig = jobs.map((j) => `${j.id}:${j.status}:${j.pickup_warned_at ? 1 : 0}:${chatUnread[j.id] || 0}`).join("|");
         if (sig !== lastActiveSig) {
           lastActiveSig = sig;
           container.innerHTML = jobs.map(renderActiveJobCard).join("");
@@ -639,7 +640,29 @@
           <div class="job-actions">
             <button class="btn-advance" data-job-id="${job.id}" data-current="${job.status}">${nextLabel}</button>
           </div>` : ""}
+        <div class="job-actions" style="margin-top:8px;">
+          <a href="/rider/chat.html?shipment=${job.id}" style="display:block; text-align:center; border:1.5px solid var(--navy-700); color:var(--navy-700); border-radius:10px; padding:10px; font-weight:700; font-size:14px;">
+            💬 Chat with customer${chatUnread[job.id] ? ` <span style="background:var(--danger); color:#fff; border-radius:10px; padding:1px 8px; font-size:12px; margin-left:4px;">${chatUnread[job.id]}</span>` : ""}
+          </a>
+        </div>
       </div>`;
+  }
+
+  // Unread chat messages per delivery (the chat itself lives on rider/chat.html).
+  let chatUnread = {};
+  async function refreshChatUnread() {
+    let counts = {};
+    try {
+      const rows = await window.JWingsDB.rpc("chat_unread", {}, session.access_token);
+      (rows || []).forEach((r) => { counts[r.shipment_id] = Number(r.unread); });
+    } catch (e) { return false; }
+    const gotNew = Object.keys(counts).some((id) => counts[id] > (chatUnread[id] || 0));
+    chatUnread = counts;
+    if (gotNew) {
+      if (soundReady) playDing();
+      if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+    }
+    return true;
   }
 
   function attachAcceptHandlers() {
@@ -691,5 +714,7 @@
 
   init();
 </script>
+<script src="/shared/call.js"></script>
+<script>if (window.JWingsDB && window.JWingsDB.getSession()) JWingsCall.watchIncoming();</script>
 </body>
 </html>

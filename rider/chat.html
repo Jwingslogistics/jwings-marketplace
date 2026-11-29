@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="icon" type="image/png" href="/assets/images/jwings-logo.png" />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Chat — JWings Logistics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/shared/chat.css" />
+</head>
+<body>
+  <div class="chat-head">
+    <a class="chat-back" href="javascript:history.length > 1 ? history.back() : (location.href='/rider/dashboard.html')" aria-label="Back">←</a>
+    <div>
+      <div class="chat-title" id="chatTitle">Chat</div>
+      <div class="chat-sub" id="chatSub"></div>
+    </div>
+    <button class="chat-call" id="callBtn" style="display:none" aria-label="Call">📞</button>
+  </div>
+  <div class="chat-privacy">🔒 Private chat. Messages are deleted when the delivery is complete.</div>
+  <div class="chat-list" id="chatList"></div>
+  <div class="chat-error" id="chatError"></div>
+  <div id="composeArea">
+    <div class="chat-compose">
+      <textarea id="chatInput" rows="1" placeholder="Type a message" maxlength="1000"></textarea>
+      <button id="chatSend" aria-label="Send">➤</button>
+    </div>
+  </div>
+
+<script src="/shared/supabase-client.js"></script>
+<script src="/shared/call.js"></script>
+<script src="/shared/chat.js"></script>
+<script>
+  JWingsCall.watchIncoming();
+  JWingsChat.init({
+    loginUrl: "/rider/login.html",
+    backUrl: "/rider/dashboard.html",
+    closedText: "This chat has ended. Chats are deleted once a delivery is complete."
+  });
+</script>
+</body>
+</html>

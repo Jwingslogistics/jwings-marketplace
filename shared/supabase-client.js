@@ -154,7 +154,10 @@ async function dbRpc(fnName, args = {}, accessToken = null) {
     const err = await res.json().catch(() => ({}));
     throw new Error(err.message || `RPC failed on ${fnName}: ${res.status}`);
   }
-  return res.json();
+  // Functions that return nothing (void) answer with an empty 204 body.
+  if (res.status === 204) return null;
+  const text = await res.text();
+  return text ? JSON.parse(text) : null;
 }
 
 // ---- Storage helper ---------------------------------------------------

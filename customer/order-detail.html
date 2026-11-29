@@ -250,7 +250,10 @@
               <div class="item-qty">Delivery status: <span class="status-pill status-${s.status}" style="padding:2px 8px; font-size:11px;">${SHIPMENT_LABELS[s.status] || s.status}</span></div>
               ${s.status === "delivered" && s.rider_id ? `<button class="rider-review-btn" data-rider-id="${s.rider_id}" style="margin-top:6px; background:none; border:1px solid #f57c00; color:#f57c00; padding:5px 12px; border-radius:7px; font-size:12px; font-weight:700; cursor:pointer;">★ Rate your rider</button>` : ""}
             </div>
-            <a href="/customer/track.html?code=${s.tracking_id}" style="background:#1a237e; color:white; padding:9px 16px; border-radius:8px; font-size:13px; font-weight:700;">Track</a>
+            <div style="display:flex; flex-direction:column; gap:6px; align-items:stretch;">
+              <a href="/customer/track.html?code=${s.tracking_id}" style="background:#1a237e; color:white; padding:9px 16px; border-radius:8px; font-size:13px; font-weight:700; text-align:center;">Track</a>
+              ${s.rider_id && s.status !== "delivered" && s.status !== "cancelled" ? `<a href="/customer/chat.html?shipment=${s.id}" style="background:#fff; color:#1a237e; border:1.5px solid #1a237e; padding:8px 16px; border-radius:8px; font-size:13px; font-weight:700; text-align:center;">💬 Chat with rider</a>` : ""}
+            </div>
           </div>`).join("")}
       </div>` : "";
 
@@ -442,5 +445,7 @@
 
   load();
 </script>
+<script src="/shared/call.js"></script>
+<script>if (window.JWingsDB && window.JWingsDB.getSession()) JWingsCall.watchIncoming();</script>
 </body>
 </html>
