@@ -1,0 +1,69 @@
+:root {
+  --navy-900: #0f1a5c; --navy-700: #1a237e; --navy-500: #2c3a9e;
+  --orange-500: #f57c00; --ink: #1c1f2e; --muted: #666a80;
+  --line: #e6e8f0; --bg: #f7f8fc; --white: #ffffff; --danger: #d64545; --success: #1e9e6a;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-body); color: var(--ink); background: var(--bg); }
+a { text-decoration: none; color: inherit; }
+
+.nav {
+  position: sticky; top: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 16px 6vw; background: rgba(247,248,252,0.92);
+  backdrop-filter: blur(8px); border-bottom: 1px solid var(--line);
+}
+.nav-logo { display: flex; align-items: center; gap: 10px; }
+.nav-logo img { width: 30px; height: 30px; }
+.nav-logo span { font-weight: 700; color: var(--navy-900); font-size: 15.5px; }
+.nav-links { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+.nav-links a { font-size: 14px; font-weight: 500; }
+.nav-links a.active { color: var(--navy-700); font-weight: 700; }
+.nav-cta { padding: 9px 18px; background: var(--navy-700); color: var(--white) !important; border-radius: 8px; font-size: 13.5px; font-weight: 600; }
+.logout-btn { background: none; border: none; color: var(--muted); font-size: 14px; cursor: pointer; font-family: var(--font-body); }
+.logout-btn:hover { color: var(--danger); }
+
+.page-head { padding: 32px 6vw 8px; }
+.page-head .eyebrow { color: var(--orange-500); font-size: 12.5px; font-weight: 700; letter-spacing: 1.3px; text-transform: uppercase; margin-bottom: 8px; }
+.page-head h1 { font-family: var(--font-display); font-size: 28px; color: var(--navy-900); }
+.page-head p { color: var(--muted); font-size: 14.5px; margin-top: 6px; }
+
+.panel { background: var(--white); border: 1px solid var(--line); border-radius: 16px; padding: 24px; margin-bottom: 20px; }
+.panel h3 { font-family: var(--font-display); font-size: 17px; color: var(--navy-900); margin-bottom: 16px; }
+
+.field { margin-bottom: 16px; }
+.field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+.field input, .field select, .field textarea {
+  width: 100%; padding: 11px 13px; border: 1px solid var(--line); border-radius: 9px;
+  font-size: 14px; font-family: var(--font-body);
+}
+
+.btn-primary-lg {
+  display: inline-block; padding: 13px 26px; background: var(--orange-500); color: var(--white); border: none;
+  border-radius: 10px; font-weight: 700; font-size: 15px; cursor: pointer; font-family: var(--font-body);
+}
+.btn-primary-lg:hover { background: #e06f00; }
+
+.status-pill { display: inline-block; padding: 4px 11px; border-radius: 20px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+.status-order_received { background: #e8ecfb; color: var(--navy-700); }
+.status-rider_assigned, .status-picked_up { background: #fff4e5; color: var(--orange-500); }
+.status-in_transit, .status-arriving_soon { background: #e6f0ff; color: #2563eb; }
+.status-delivered { background: #e9f9f1; color: var(--success); }
+.status-cancelled { background: #fdecea; color: var(--danger); }
+
+.error-banner { background: #fdecea; color: var(--danger); border: 1px solid #f5c6c2; border-radius: 10px; padding: 11px 14px; font-size: 13.5px; margin-bottom: 18px; display: none; }
+.error-banner.show { display: block; }
+
+.empty-mini { text-align: center; padding: 36px 20px; }
+.empty-mini .icon { font-size: 28px; margin-bottom: 10px; }
+.empty-mini p { color: var(--muted); font-size: 13.5px; margin-bottom: 14px; }
+.empty-mini a { display: inline-block; background: var(--navy-700); color: var(--white); padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 600; }
+
+.confirm-state { text-align: center; padding: 70px 20px; }
+.confirm-state .icon { font-size: 48px; margin-bottom: 18px; }
+.confirm-state h2 { font-family: var(--font-display); font-size: 26px; color: var(--navy-900); margin-bottom: 10px; }
+.confirm-state p { color: var(--muted); font-size: 15px; margin-bottom: 8px; }
+.confirm-state a.btn { display: inline-block; background: var(--orange-500); color: var(--white); padding: 12px 24px; border-radius: 10px; font-weight: 700; margin: 4px; }
+.confirm-state a.btn.ghost { background: transparent; color: var(--navy-700); border: 1.5px solid var(--navy-700); }

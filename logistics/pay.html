@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Pay for your delivery — JWings Logistics</title>
+<link rel="icon" type="image/png" href="/assets/images/jwings-logo.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --navy-900:#0f1a5c; --navy-700:#1a237e; --orange-500:#f57c00; --muted:#666a80; --line:#e6e8f0; --bg:#f7f8fc; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Inter", sans-serif; background: var(--bg); color: #1c1f2e; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 40px 32px; max-width: 440px; width: 100%; text-align: center; }
+  .icon { font-size: 44px; margin-bottom: 14px; }
+  h1 { font-family: "Fraunces", Georgia, serif; font-size: 24px; color: var(--navy-900); margin-bottom: 10px; }
+  p { color: var(--muted); font-size: 14.5px; line-height: 1.6; margin-bottom: 22px; }
+  a.btn, button.btn { display: inline-block; background: var(--navy-700); color: #fff; padding: 12px 22px; border-radius: 10px; font-weight: 700; font-size: 14px; text-decoration: none; margin: 4px; border: none; cursor: pointer; font-family: inherit; }
+  a.btn.ghost { background: transparent; color: var(--navy-700); border: 1.5px solid var(--navy-700); }
+</style>
+</head>
+<body>
+<div class="card" id="card">
+  <div class="icon">⏳</div>
+  <h1>Opening payment...</h1>
+  <p>Please wait a moment.</p>
+</div>
+
+<script src="/shared/supabase-client.js"></script>
+<script>
+  const session = window.JWingsDB.getSession();
+  const shipmentId = new URLSearchParams(window.location.search).get("shipment");
+  const card = document.getElementById("card");
+
+  function esc(v) {
+    return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  function show(icon, title, text, withRetry) {
+    card.innerHTML = `<div class="icon">${icon}</div><h1>${title}</h1><p>${esc(text)}</p>
+      ${withRetry ? `<button class="btn" id="retryBtn">Try again</button>` : ""}
+      <a class="btn ghost" href="/logistics/dashboard.html">My deliveries</a>`;
+    const retry = document.getElementById("retryBtn");
+    if (retry) retry.addEventListener("click", start);
+  }
+
+  async function start() {
+    card.innerHTML = `<div class="icon">⏳</div><h1>Opening payment...</h1><p>Please wait a moment.</p>`;
+    try {
+      const res = await fetch("https://jalswkctkuidzucocrmh.supabase.co/functions/v1/paystack-initialize", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${session.access_token}`,
+          "apikey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImphbHN3a2N0a3VpZHp1Y29jcm1oIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU1MDEwNzIsImV4cCI6MjEwMTA3NzA3Mn0.e1Tw7e5oN9B3r0953k0d_5U8kX1hddJhAXRRfVi9C9g",
+        },
+        body: JSON.stringify({ shipment_id: shipmentId }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.authorization_url) {
+        window.location.href = data.authorization_url;
+        return;
+      }
+      show("⚠️", "Payment couldn't start", data.error || "Something went wrong. Please try again.", true);
+    } catch (err) {
+      show("⚠️", "Payment couldn't start", "Check your connection and try again.", true);
+    }
+  }
+
+  if (!session) {
+    window.location.href = "/logistics/login.html?redirect=" + encodeURIComponent("/logistics/pay.html?shipment=" + (shipmentId || ""));
+  } else if (!shipmentId) {
+    show("⚠️", "No booking found", "We couldn't tell which delivery to pay for.", false);
+  } else {
+    start();
+  }
+</script>
+</body>
+</html>

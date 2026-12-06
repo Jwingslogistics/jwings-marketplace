@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>JWings Logistics — Book a delivery</title>
+<link rel="icon" type="image/png" href="/assets/images/jwings-logo.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/logistics/app.css" />
+<style>
+  .hero { padding: 72px 6vw 64px; text-align: center; background: linear-gradient(160deg, var(--navy-900), var(--navy-700)); color: var(--white); }
+  .hero .eyebrow { color: var(--orange-500); font-size: 12.5px; font-weight: 700; letter-spacing: 1.3px; text-transform: uppercase; margin-bottom: 14px; }
+  .hero h1 { font-family: var(--font-display); font-size: clamp(32px, 5vw, 52px); line-height: 1.1; margin-bottom: 16px; }
+  .hero p { max-width: 520px; margin: 0 auto 28px; color: rgba(255,255,255,0.8); font-size: 16px; line-height: 1.6; }
+  .hero .actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .hero .ghost { padding: 13px 26px; border: 1.5px solid rgba(255,255,255,0.5); color: var(--white); border-radius: 10px; font-weight: 700; font-size: 15px; }
+  .hero .ghost:hover { background: rgba(255,255,255,0.1); }
+
+  .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; padding: 56px 6vw; max-width: 1100px; margin: 0 auto; }
+  .feature { background: var(--white); border: 1px solid var(--line); border-radius: 16px; padding: 26px; }
+  .feature .icon { font-size: 28px; margin-bottom: 12px; }
+  .feature h3 { font-family: var(--font-display); font-size: 18px; color: var(--navy-900); margin-bottom: 8px; }
+  .feature p { color: var(--muted); font-size: 14px; line-height: 1.6; }
+
+  .foot { text-align: center; color: var(--muted); font-size: 13px; padding: 24px 6vw 48px; }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a class="nav-logo" href="/logistics/index.html">
+    <img src="/assets/images/jwings-logo.png" alt="JWings" />
+    <span>JWings Logistics</span>
+  </a>
+  <div class="nav-links">
+    <a href="/logistics/track.html">Track a package</a>
+    <a href="/logistics/login.html">Log in</a>
+    <a class="nav-cta" href="/logistics/signup.html">Sign up</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="eyebrow">Parcel delivery</div>
+  <h1>Send it.<br/>We deliver.</h1>
+  <p>Book a pickup in a minute, pay online, and follow your package until it reaches its destination.</p>
+  <div class="actions">
+    <a class="btn-primary-lg" href="/logistics/book.html">Book a delivery</a>
+    <a class="ghost" href="/logistics/track.html">Track a package</a>
+  </div>
+</section>
+
+<section class="features">
+  <div class="feature">
+    <div class="icon">📍</div>
+    <h3>Pickup from your door</h3>
+    <p>Tell us where to collect and where to deliver. A nearby rider picks it up.</p>
+  </div>
+  <div class="feature">
+    <div class="icon">💳</div>
+    <h3>Clear price, pay online</h3>
+    <p>See the fare before you book, based on distance and the speed you choose.</p>
+  </div>
+  <div class="feature">
+    <div class="icon">🔍</div>
+    <h3>Track every step</h3>
+    <p>Follow your package from pickup to delivery with your tracking code.</p>
+  </div>
+</section>
+
+<div class="foot">© JWings Logistics</div>
+
+</body>
+</html>

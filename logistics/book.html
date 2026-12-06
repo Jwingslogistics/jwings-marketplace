@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Book a delivery — JWings Logistics</title>
+<link rel="icon" type="image/png" href="/assets/images/jwings-logo.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/logistics/app.css" />
+<style>
+  .layout { display: grid; grid-template-columns: 1fr 340px; gap: 28px; padding: 20px 6vw 72px; align-items: start; }
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+
+  .field .geo-status { font-size: 11.5px; color: var(--muted); margin-top: 5px; min-height: 14px; }
+  .field .geo-status.ok { color: var(--success); }
+  .field .geo-status.err { color: var(--danger); }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 520px) { .row-2 { grid-template-columns: 1fr; } }
+
+  .package-types { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 4px; }
+  @media (max-width: 520px) { .package-types { grid-template-columns: repeat(2, 1fr); } }
+  .package-type { border: 1.5px solid var(--line); border-radius: 10px; padding: 12px 8px; text-align: center; cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+  .package-type .icon { font-size: 20px; display: block; margin-bottom: 6px; }
+  .package-type.selected { border-color: var(--navy-700); background: #f5f6ff; color: var(--navy-900); }
+
+  .delivery-options { display: flex; flex-direction: column; gap: 10px; }
+  .delivery-option { display: flex; align-items: center; gap: 12px; border: 1.5px solid var(--line); border-radius: 10px; padding: 14px 16px; cursor: pointer; }
+  .delivery-option.selected { border-color: var(--navy-700); background: #f5f6ff; }
+  .delivery-option input { accent-color: var(--navy-700); }
+  .delivery-option .label { font-size: 14.5px; font-weight: 600; }
+  .delivery-option .sub { font-size: 12.5px; color: var(--muted); }
+
+  .summary-panel { background: var(--white); border: 1px solid var(--line); border-radius: 16px; padding: 24px; position: sticky; top: 84px; }
+  .summary-panel h3 { font-family: var(--font-display); font-size: 17px; color: var(--navy-900); margin-bottom: 18px; }
+  .summary-row { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 12px; color: var(--muted); }
+  .summary-row.total { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 6px; font-size: 18px; font-weight: 700; color: var(--navy-900); }
+  .fare-note { font-size: 12px; color: var(--muted); margin-top: 4px; margin-bottom: 16px; line-height: 1.5; }
+  .submit-btn { width: 100%; padding: 14px 0; background: var(--orange-500); color: var(--white); border: none; border-radius: 10px; font-weight: 700; font-size: 15px; cursor: pointer; font-family: var(--font-body); }
+  .submit-btn:hover { background: #e06f00; }
+  .submit-btn:disabled { background: #f3b877; cursor: not-allowed; }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a class="nav-logo" href="/logistics/index.html">
+    <img src="/assets/images/jwings-logo.png" alt="JWings" />
+    <span>JWings Logistics</span>
+  </a>
+  <div class="nav-links">
+    <a href="/logistics/dashboard.html">My deliveries</a>
+    <a class="active" href="/logistics/book.html">Book a delivery</a>
+    <a href="/logistics/track.html">Track</a>
+  </div>
+</nav>
+
+<div class="page-head">
+  <div class="eyebrow">Parcel service</div>
+  <h1>Book a delivery</h1>
+  <p>Enter the details below and we'll get it moving.</p>
+</div>
+
+<div id="pageContent">
+  <div class="layout">
+    <div>
+      <div class="panel">
+        <h3>📍 Pickup &amp; drop-off</h3>
+        <div class="error-banner" id="errorBanner"></div>
+        <div class="field">
+          <label for="pickupAddress">Pickup address</label>
+          <input type="text" id="pickupAddress" placeholder="Where should we collect the package?" required />
+          <div class="geo-status" id="pickupGeoStatus"></div>
+        </div>
+        <div class="field">
+          <label for="dropoffAddress">Drop-off address</label>
+          <input type="text" id="dropoffAddress" placeholder="Where is it going?" required />
+          <div class="geo-status" id="dropoffGeoStatus"></div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="recipientName">Recipient's name</label>
+            <input type="text" id="recipientName" placeholder="Who's receiving it?" required />
+          </div>
+          <div class="field">
+            <label for="recipientPhone">Recipient's phone</label>
+            <input type="tel" id="recipientPhone" placeholder="0810 000 0000" required />
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>📦 Package details</h3>
+        <div class="field">
+          <label>Package type</label>
+          <div class="package-types" id="packageTypes">
+            <div class="package-type selected" data-type="document"><span class="icon">📄</span>Document</div>
+            <div class="package-type" data-type="parcel"><span class="icon">📦</span>Parcel</div>
+            <div class="package-type" data-type="fragile"><span class="icon">🍶</span>Fragile</div>
+            <div class="package-type" data-type="food"><span class="icon">🍱</span>Food</div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="weight">Estimated weight (kg)</label>
+          <input type="number" id="weight" min="0.1" step="0.1" value="1" required />
+        </div>
+        <div class="field">
+          <label for="instructions">Special instructions (optional)</label>
+          <textarea id="instructions" rows="2" placeholder="Handle with care, call on arrival, etc."></textarea>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>🚚 Delivery speed</h3>
+        <div class="delivery-options" id="deliveryOptions">
+          <label class="delivery-option selected">
+            <input type="radio" name="deliveryType" value="standard" checked />
+            <span><span class="label">Standard</span><br/><span class="sub">2–3 business days</span></span>
+          </label>
+          <label class="delivery-option">
+            <input type="radio" name="deliveryType" value="express" />
+            <span><span class="label">Express</span><br/><span class="sub">Next-day delivery</span></span>
+          </label>
+          <label class="delivery-option">
+            <input type="radio" name="deliveryType" value="same_day" />
+            <span><span class="label">Same-day</span><br/><span class="sub">Delivered today</span></span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="summary-panel">
+      <h3>Fare estimate</h3>
+      <div class="summary-row"><span>Distance</span><span id="sumDistance">—</span></div>
+      <div class="summary-row"><span>Delivery fee</span><span id="sumFee">—</span></div>
+      <div class="fare-note">The fee is based on the distance between pickup and drop-off, plus your chosen speed. The final fare is confirmed automatically when you book.</div>
+      <div class="summary-row total"><span>Estimated total</span><span id="sumTotal">—</span></div>
+      <button class="submit-btn" id="submitBtn">Book and pay</button>
+    </div>
+  </div>
+</div>
+
+<script src="/shared/supabase-client.js"></script>
+<script>
+  const session = window.JWingsDB.getSession();
+  if (!session) window.location.href = "/logistics/login.html?redirect=/logistics/book.html";
+
+  const SUPABASE_FUNCTIONS = "https://jalswkctkuidzucocrmh.supabase.co/functions/v1";
+  const ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImphbHN3a2N0a3VpZHp1Y29jcm1oIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU1MDEwNzIsImV4cCI6MjEwMTA3NzA3Mn0.e1Tw7e5oN9B3r0953k0d_5U8kX1hddJhAXRRfVi9C9g";
+
+  let selectedPackageType = "document";
+  let selectedDeliveryType = "standard";
+  let pickupCoords = null;
+  let dropoffCoords = null;
+
+  function esc(v) {
+    return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function money(amount) { return `₦${Math.round(amount).toLocaleString()}`; }
+
+  // Same formula as the backend, used only to show a live estimate.
+  // The fee actually charged is calculated on the server from the coordinates.
+  function haversineKm(lat1, lng1, lat2, lng2) {
+    const R = 6371;
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLng = (lng2 - lng1) * Math.PI / 180;
+    const a = Math.sin(dLat / 2) ** 2 +
+      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+  function estimateFee(distanceKm, deliveryType) {
+    const multiplier = deliveryType === "express" ? 1.5 : deliveryType === "same_day" ? 2 : 1;
+    return Math.round((700 + 100 * distanceKm) * multiplier);
+  }
+
+  function updateSummary() {
+    if (pickupCoords && dropoffCoords) {
+      const distance = haversineKm(pickupCoords.lat, pickupCoords.lng, dropoffCoords.lat, dropoffCoords.lng);
+      const fee = estimateFee(distance, selectedDeliveryType);
+      document.getElementById("sumDistance").textContent = `${distance.toFixed(1)} km`;
+      document.getElementById("sumFee").textContent = money(fee);
+      document.getElementById("sumTotal").textContent = money(fee);
+    } else {
+      document.getElementById("sumDistance").textContent = "—";
+      document.getElementById("sumFee").textContent = "Enter both addresses";
+      document.getElementById("sumTotal").textContent = "—";
+    }
+  }
+
+  function setupGeocodeField(inputId, statusId, onResolved) {
+    const input = document.getElementById(inputId);
+    const status = document.getElementById(statusId);
+    let debounceTimer = null;
+
+    async function geocode() {
+      const address = input.value.trim();
+      if (address.length < 5) { status.textContent = ""; status.className = "geo-status"; onResolved(null); updateSummary(); return; }
+      status.textContent = "Locating address...";
+      status.className = "geo-status";
+      try {
+        const res = await fetch(`${SUPABASE_FUNCTIONS}/geocode-address`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": `Bearer ${session.access_token}`, "apikey": ANON_KEY },
+          body: JSON.stringify({ address }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Couldn't locate that address");
+        status.textContent = "✓ Address located";
+        status.className = "geo-status ok";
+        onResolved({ lat: data.latitude, lng: data.longitude });
+      } catch (err) {
+        status.textContent = "Couldn't locate this address. Check the spelling or add more detail (area, city).";
+        status.className = "geo-status err";
+        onResolved(null);
+      }
+      updateSummary();
+    }
+
+    input.addEventListener("blur", geocode);
+    input.addEventListener("input", () => { clearTimeout(debounceTimer); debounceTimer = setTimeout(geocode, 1200); });
+  }
+
+  setupGeocodeField("pickupAddress", "pickupGeoStatus", (c) => { pickupCoords = c; });
+  setupGeocodeField("dropoffAddress", "dropoffGeoStatus", (c) => { dropoffCoords = c; });
+
+  document.getElementById("packageTypes").addEventListener("click", (e) => {
+    const el = e.target.closest(".package-type");
+    if (!el) return;
+    document.querySelectorAll(".package-type").forEach(p => p.classList.remove("selected"));
+    el.classList.add("selected");
+    selectedPackageType = el.getAttribute("data-type");
+  });
+
+  document.querySelectorAll(".delivery-option").forEach((el) => {
+    el.addEventListener("click", () => {
+      document.querySelectorAll(".delivery-option").forEach(o => o.classList.remove("selected"));
+      el.classList.add("selected");
+      el.querySelector("input").checked = true;
+      selectedDeliveryType = el.querySelector("input").value;
+      updateSummary();
+    });
+  });
+
+  const errorBanner = document.getElementById("errorBanner");
+  function showError(msg) { errorBanner.textContent = msg; errorBanner.classList.add("show"); errorBanner.scrollIntoView({ behavior: "smooth", block: "center" }); }
+
+  function generateTrackingId() {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    const bytes = crypto.getRandomValues(new Uint8Array(6));
+    return "JWT-" + Array.from(bytes, (b) => chars[b % chars.length]).join("");
+  }
+
+  document.getElementById("submitBtn").addEventListener("click", async () => {
+    errorBanner.classList.remove("show");
+
+    const pickupAddress = document.getElementById("pickupAddress").value.trim();
+    const dropoffAddress = document.getElementById("dropoffAddress").value.trim();
+    const recipientName = document.getElementById("recipientName").value.trim();
+    const recipientPhone = document.getElementById("recipientPhone").value.trim();
+    const weight = parseFloat(document.getElementById("weight").value) || 1;
+    const instructions = document.getElementById("instructions").value.trim();
+
+    if (!pickupAddress || !dropoffAddress || !recipientName || !recipientPhone) {
+      showError("Please fill in the pickup, drop-off and recipient details.");
+      return;
+    }
+    if (!pickupCoords || !dropoffCoords) {
+      showError("We couldn't locate one of your addresses. Please check both and wait for the green checkmark before booking.");
+      return;
+    }
+
+    const btn = document.getElementById("submitBtn");
+    btn.disabled = true;
+    btn.textContent = "Booking...";
+
+    try {
+      const profile = await window.JWingsDB.getMyProfile(session.access_token);
+      const estimatedDistance = haversineKm(pickupCoords.lat, pickupCoords.lng, dropoffCoords.lat, dropoffCoords.lng);
+
+      const shipments = await window.JWingsDB.insert("shipments", {
+        tracking_id: generateTrackingId(),
+        sender_id: profile.id,
+        pickup_address: pickupAddress,
+        pickup_lat: pickupCoords.lat,
+        pickup_lng: pickupCoords.lng,
+        dropoff_address: dropoffAddress,
+        dropoff_lat: dropoffCoords.lat,
+        dropoff_lng: dropoffCoords.lng,
+        recipient_name: recipientName,
+        recipient_phone: recipientPhone,
+        package_type: selectedPackageType,
+        package_weight_kg: weight,
+        delivery_type: selectedDeliveryType,
+        special_instructions: instructions || null,
+        delivery_fee: estimateFee(estimatedDistance, selectedDeliveryType), // replaced by the server's own calculation
+        currency: "NGN",
+        payment_status: "unpaid",
+        status: "order_received",
+      }, session.access_token);
+
+      const shipment = shipments[0];
+
+      // Riders are only alerted once payment succeeds.
+      btn.textContent = "Taking you to payment...";
+      const payRes = await fetch(`${SUPABASE_FUNCTIONS}/paystack-initialize`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${session.access_token}`, "apikey": ANON_KEY },
+        body: JSON.stringify({ shipment_id: shipment.id }),
+      });
+      const pay = await payRes.json().catch(() => ({}));
+      if (payRes.ok && pay.authorization_url) {
+        window.location.href = pay.authorization_url;
+        return;
+      }
+
+      document.getElementById("pageContent").innerHTML = `
+        <div class="confirm-state">
+          <div class="icon">⚠️</div>
+          <h2>Your booking is saved, but payment didn't start</h2>
+          <p>${esc(pay.error || "We couldn't open the payment page.")} Tracking number <strong>${esc(shipment.tracking_id)}</strong> will not be sent to riders until it is paid.</p>
+          <a class="btn" href="/logistics/pay.html?shipment=${esc(shipment.id)}">Try paying again</a>
+          <a class="btn ghost" href="/logistics/dashboard.html">My deliveries</a>
+        </div>`;
+    } catch (err) {
+      showError(err.message || "Something went wrong booking this delivery. Please try again.");
+      btn.disabled = false;
+      btn.textContent = "Book and pay";
+    }
+  });
+
+  updateSummary();
+</script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>My deliveries — JWings Logistics</title>
+<link rel="icon" type="image/png" href="/assets/images/jwings-logo.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/logistics/app.css" />
+<style>
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; padding: 20px 6vw 4px; }
+  .stat { background: var(--white); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+  .stat .num { font-family: var(--font-display); font-size: 26px; color: var(--navy-900); font-weight: 600; }
+  .stat .lbl { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+
+  .content { padding: 20px 6vw 72px; }
+  .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 12px; flex-wrap: wrap; }
+  .section-head h2 { font-family: var(--font-display); font-size: 19px; color: var(--navy-900); }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tab { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--white); font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; font-family: var(--font-body); }
+  .tab.active { background: var(--navy-900); border-color: var(--navy-900); color: var(--white); }
+
+  .list-card { background: var(--white); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .row-item { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 16px 20px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .row-item:last-child { border-bottom: none; }
+  a.row-item:hover { background: var(--bg); }
+  .row-main { flex: 1; min-width: 200px; }
+  .row-title { font-size: 14.5px; font-weight: 600; margin-bottom: 3px; }
+  .row-sub { font-size: 12.5px; color: var(--muted); }
+  .row-amount { font-family: var(--font-display); font-size: 15px; color: var(--navy-900); font-weight: 600; }
+  .pay-link { display: inline-block; background: var(--orange-500); color: var(--white); padding: 6px 14px; border-radius: 8px; font-size: 12.5px; font-weight: 700; }
+  .unpaid { color: var(--danger); font-size: 12px; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a class="nav-logo" href="/logistics/index.html">
+    <img src="/assets/images/jwings-logo.png" alt="JWings" />
+    <span>JWings Logistics</span>
+  </a>
+  <div class="nav-links">
+    <a class="active" href="/logistics/dashboard.html">My deliveries</a>
+    <a href="/logistics/book.html">Book a delivery</a>
+    <a href="/logistics/track.html">Track</a>
+    <button class="logout-btn" id="logoutBtn">Log out</button>
+  </div>
+</nav>
+
+<div class="page-head">
+  <div class="eyebrow" id="greeting">Welcome back</div>
+  <h1>My deliveries</h1>
+  <p>Book a pickup, pay for it and follow it from here.</p>
+  <div style="margin-top:16px;"><a class="btn-primary-lg" href="/logistics/book.html">Book a delivery</a></div>
+</div>
+
+<div class="stats" id="stats"></div>
+
+<div class="content">
+  <div class="section-head">
+    <h2>All deliveries</h2>
+    <div class="tabs" id="tabs"></div>
+  </div>
+  <div class="list-card" id="list"><div class="empty-mini"><p>Loading...</p></div></div>
+</div>
+
+<script src="/shared/supabase-client.js"></script>
+<script>
+  const session = window.JWingsDB.getSession();
+  if (!session) window.location.href = "/logistics/login.html?redirect=/logistics/dashboard.html";
+
+  const LABELS = {
+    order_received: "Order received", rider_assigned: "Rider assigned", picked_up: "Picked up",
+    in_transit: "In transit", arriving_soon: "Arriving soon", delivered: "Delivered", cancelled: "Cancelled",
+  };
+  const FILTERS = [
+    { key: "all", label: "All", match: () => true },
+    { key: "active", label: "In progress", match: s => !["delivered", "cancelled"].includes(s.status) },
+    { key: "done", label: "Delivered", match: s => s.status === "delivered" },
+  ];
+  let shipments = [];
+  let filter = "all";
+
+  function esc(v) {
+    return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function money(a, c) { return (c === "NGN" || !c ? "₦" : c + " ") + Number(a || 0).toLocaleString(); }
+  function fmtDate(iso) { return new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }); }
+
+  function renderStats() {
+    const total = shipments.length;
+    const active = shipments.filter(s => !["delivered", "cancelled"].includes(s.status) && s.payment_status === "paid").length;
+    const delivered = shipments.filter(s => s.status === "delivered").length;
+    const unpaid = shipments.filter(s => s.payment_status !== "paid" && s.status !== "cancelled").length;
+    const tile = (n, l) => `<div class="stat"><div class="num">${n}</div><div class="lbl">${l}</div></div>`;
+    document.getElementById("stats").innerHTML = tile(total, "Total bookings") + tile(active, "In progress") + tile(delivered, "Delivered") + tile(unpaid, "Awaiting payment");
+  }
+
+  function renderList() {
+    document.getElementById("tabs").innerHTML = FILTERS.map(f =>
+      `<button class="tab ${f.key === filter ? "active" : ""}" data-f="${f.key}">${f.label}</button>`).join("");
+    document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => { filter = b.dataset.f; renderList(); }));
+
+    const card = document.getElementById("list");
+    if (shipments.length === 0) {
+      card.innerHTML = `<div class="empty-mini"><div class="icon">📦</div><p>You haven't booked any deliveries yet.</p><a href="/logistics/book.html">Book your first delivery</a></div>`;
+      return;
+    }
+    const rows = shipments.filter(FILTERS.find(f => f.key === filter).match);
+    if (rows.length === 0) { card.innerHTML = `<div class="empty-mini"><p>Nothing here.</p></div>`; return; }
+
+    card.innerHTML = rows.map(s => {
+      const unpaid = s.payment_status !== "paid" && s.status !== "cancelled";
+      const drop = s.dropoff_address || "";
+      const main = `
+        <div class="row-main">
+          <div class="row-title">${esc(s.tracking_id)}</div>
+          <div class="row-sub">${esc(fmtDate(s.created_at))} · to ${esc(drop.slice(0, 40))}${drop.length > 40 ? "..." : ""}</div>
+        </div>
+        <span class="status-pill status-${esc(s.status)}">${esc(LABELS[s.status] || s.status)}</span>
+        <div class="row-amount">${esc(money(s.delivery_fee, s.currency))}</div>`;
+      if (unpaid) {
+        return `<div class="row-item">${main}<span class="unpaid">Unpaid</span><a class="pay-link" href="/logistics/pay.html?shipment=${esc(s.id)}">Pay now</a></div>`;
+      }
+      return `<a class="row-item" href="/logistics/track.html?code=${encodeURIComponent(s.tracking_id)}">${main}</a>`;
+    }).join("");
+  }
+
+  async function load() {
+    let profile;
+    try { profile = await window.JWingsDB.getMyProfile(session.access_token); }
+    catch (err) { window.location.href = "/logistics/login.html"; return; }
+    if (!profile) { window.location.href = "/logistics/login.html"; return; }
+
+    document.getElementById("greeting").textContent = `Welcome back, ${profile.full_name || "there"}`;
+    try {
+      // Only standalone bookings; marketplace order deliveries stay in the marketplace.
+      shipments = await window.JWingsDB.select(
+        "shipments", `select=*&sender_id=eq.${profile.id}&order_id=is.null&order=created_at.desc&limit=100`, session.access_token
+      );
+      renderStats();
+      renderList();
+    } catch (err) {
+      document.getElementById("list").innerHTML = `<div class="empty-mini"><p>Couldn't load your deliveries right now.</p></div>`;
+    }
+  }
+
+  document.getElementById("logoutBtn").addEventListener("click", async () => {
+    try { await window.JWingsDB.signOut(session.access_token); } catch (e) { /* ignore */ }
+    window.JWingsDB.clearSession();
+    window.location.href = "/logistics/login.html";
+  });
+
+  load();
+</script>
+<script src="/shared/call.js"></script>
+<script>if (window.JWingsDB && window.JWingsDB.getSession() && window.JWingsCall) JWingsCall.watchIncoming();</script>
+</body>
+</html>
