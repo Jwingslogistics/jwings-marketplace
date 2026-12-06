@@ -416,6 +416,47 @@ function redirectForRole(role) {
 
 // ---- Exports ------------------------------------------------------------
 
+// ---- Fresh token for edge-function calls ----------------------------------
+// Pages read session.access_token once when they load, so after an hour it is
+// expired and edge functions (address lookup, payments, calls) answer 401.
+// This wraps fetch() for Supabase function URLs only: if the saved login token
+// is expired or about to expire it is refreshed first, and the fresh token is sent.
+(function () {
+  const origFetch = window.fetch.bind(window);
+  const FN_PREFIX = SUPABASE_URL + "/functions/v1/";
+
+  function tokenExp(jwt) {
+    try {
+      const b = jwt.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+      return JSON.parse(atob(b)).exp * 1000;
+    } catch (_e) { return 0; }
+  }
+
+  window.fetch = async function (input, init) {
+    try {
+      const url = typeof input === "string" ? input : (input && input.url) || "";
+      if (url.startsWith(FN_PREFIX) && init && init.headers && !(init.headers instanceof Headers)) {
+        const sess = getSession();
+        const sent = String(init.headers.Authorization || init.headers.authorization || "");
+        const sentToken = sent.replace(/^Bearer\s+/i, "");
+        // Only touch calls that carry a user login token (not the anon or service key).
+        if (sess && sess.access_token && sentToken && sentToken !== SUPABASE_ANON_KEY) {
+          let token = sess.access_token;
+          if (tokenExp(token) - Date.now() < 60 * 1000) {
+            const fresh = await refreshAccessToken();
+            token = fresh.access_token;
+          }
+          const headers = Object.assign({}, init.headers);
+          delete headers.authorization;
+          headers.Authorization = "Bearer " + token;
+          init = Object.assign({}, init, { headers });
+        }
+      }
+    } catch (_e) { /* fall through with the original request */ }
+    return origFetch(input, init);
+  };
+})();
+
 window.JWingsDB = {
   select: dbSelect,
   insert: dbInsert,
