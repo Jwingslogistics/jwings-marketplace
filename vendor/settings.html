@@ -314,6 +314,7 @@
 </div>
 
 <script src="/shared/supabase-client.js"></script>
+<script src="/shared/address-autocomplete.js"></script>
 <script>
   const session = window.JWingsDB.getSession();
   if (!session) window.location.href = "/customer/login.html?redirect=/vendor/settings.html";
@@ -384,8 +385,26 @@
     }
   });
 
+  // Set when a suggestion is chosen, so saving doesn't need to look the address up again.
+  let pickedStore = null; // { key, lat, lng }
+  if (window.JWingsAddress) {
+    window.JWingsAddress.attach(document.getElementById("storeAddress"), {
+      fillWith: "street",
+      onPick: (s) => {
+        if (s.city) document.getElementById("storeCity").value = s.city;
+        if (s.state) document.getElementById("storeState").value = s.state;
+        const full = document.getElementById("storeAddress").value.trim();
+        pickedStore = { key: `${full}, ${document.getElementById("storeCity").value.trim()}, ${document.getElementById("storeState").value.trim()}`, lat: s.lat, lng: s.lng };
+        const st = document.getElementById("storeAddressGeoStatus");
+        st.textContent = "✓ Address located";
+        st.className = "geo-status ok";
+      },
+    });
+  }
+
   async function geocodeStoreAddress(fullAddress) {
     const status = document.getElementById("storeAddressGeoStatus");
+    if (pickedStore && pickedStore.key === fullAddress) return { lat: pickedStore.lat, lng: pickedStore.lng };
     if (!fullAddress || fullAddress.length < 5) { status.textContent = ""; return null; }
     status.textContent = "Locating address...";
     status.className = "geo-status";

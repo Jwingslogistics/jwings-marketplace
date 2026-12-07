@@ -173,6 +173,7 @@
 </div>
 
 <script src="/shared/supabase-client.js"></script>
+<script src="/shared/address-autocomplete.js"></script>
 <script>
   // Fees are always computed in NGN internally, then converted to the
   // buyer's chosen currency below so everything on the order is one
@@ -218,9 +219,12 @@
   }
 
   let usingGps = false;
+  let pickedAddrKey = null;
+  const currentAddrKey = () => ["fullAddress", "city", "state"].map((id) => document.getElementById(id).value.trim()).join("|");
 
   async function geocodeDeliveryAddress() {
     if (usingGps) return; // exact phone location wins until the address is edited
+    if (pickedAddrKey && pickedAddrKey === currentAddrKey()) return; // chosen from the suggestion list: already exact
     const status = document.getElementById("addressGeoStatus");
     const fullAddress = document.getElementById("fullAddress").value.trim();
     const city = document.getElementById("city").value.trim();
@@ -246,6 +250,25 @@
       status.className = "geo-status err";
     }
     renderSummary();
+  }
+
+  // Suggestions while typing the address; choosing one fills street, city, state and the exact spot.
+  if (window.JWingsAddress) {
+    window.JWingsAddress.attach(document.getElementById("fullAddress"), {
+      fillWith: "street",
+      onPick: (s) => {
+        if (s.city) document.getElementById("city").value = s.city;
+        if (s.state) document.getElementById("state").value = s.state;
+        usingGps = false;
+        deliveryAddressCoords = { lat: s.lat, lng: s.lng };
+        pickedAddrKey = currentAddrKey();
+        const status = document.getElementById("addressGeoStatus");
+        status.textContent = "✓ Address located";
+        status.className = "geo-status ok";
+        clearTimeout(geoDebounce);
+        renderSummary();
+      },
+    });
   }
 
   document.getElementById("useLocationBtn").addEventListener("click", () => {

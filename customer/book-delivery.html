@@ -220,6 +220,7 @@
 </div>
 
 <script src="/shared/supabase-client.js"></script>
+<script src="/shared/address-autocomplete.js"></script>
 <script>
   const session = window.JWingsDB.getSession();
   if (!session) window.location.href = "/customer/login.html?redirect=/customer/book-delivery.html";
@@ -271,6 +272,7 @@
 
     async function geocode() {
       const address = input.value.trim();
+      if (input.dataset.pickedValue && input.dataset.pickedValue === address) return; // already exact (chosen from the list)
       if (address.length < 5) { status.textContent = ""; status.className = "geo-status"; onResolved(null); return; }
       status.textContent = "Locating address...";
       status.className = "geo-status";
@@ -298,6 +300,20 @@
       clearTimeout(debounceTimer);
       debounceTimer = setTimeout(geocode, 1200);
     });
+
+    // Suggestions while typing; choosing one gives the exact spot straight away.
+    if (window.JWingsAddress) {
+      window.JWingsAddress.attach(input, {
+        near: () => (inputId === "dropoffAddress" ? pickupCoords : null),
+        onPick: (s) => {
+          clearTimeout(debounceTimer);
+          status.textContent = "✓ Address located";
+          status.className = "geo-status ok";
+          onResolved({ lat: s.lat, lng: s.lng });
+          updateSummary();
+        },
+      });
+    }
   }
 
   setupGeocodeField("pickupAddress", "pickupGeoStatus", (coords) => { pickupCoords = coords; });
