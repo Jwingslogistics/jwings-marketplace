@@ -400,6 +400,13 @@
     return `${symbol}${Number(amount || 0).toLocaleString()}`;
   }
 
+  // Customers type the pickup and delivery notes, so always escape them before showing.
+  function esc(v) {
+    return String(v == null ? "" : v)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
   async function init() {
     const profile = await window.JWingsDB.getMyProfile(session.access_token);
     if (!profile || profile.role !== "rider") {
@@ -621,6 +628,16 @@
 
   function renderActiveJobCard(job) {
     const nextLabel = NEXT_ACTION_LABEL[job.status];
+    // Pickup contact and notes only appear once the job is yours.
+    const pickupContact = (job.pickup_contact_name || job.pickup_contact_phone)
+      ? `<div class="job-meta" style="margin-top:-6px;">Pickup contact: ${esc(job.pickup_contact_name)}${job.pickup_contact_phone ? ` · <a href="tel:${esc(job.pickup_contact_phone)}" style="color:var(--navy-700); font-weight:600;">${esc(job.pickup_contact_phone)}</a>` : ""}</div>`
+      : "";
+    const pickupNote = job.pickup_instructions
+      ? `<div class="job-meta" style="margin-top:-6px;">Pickup note: ${esc(job.pickup_instructions)}</div>`
+      : "";
+    const deliveryNote = job.special_instructions
+      ? `<div class="job-meta" style="margin-top:-6px;">Delivery note: ${esc(job.special_instructions)}</div>`
+      : "";
     return `
       <div class="job-card">
         <div class="job-top">
@@ -635,7 +652,10 @@
           <div class="pickup-warn">
             You haven't picked up this order yet. If it isn't picked up soon, it will be reassigned to another rider.
           </div>` : ""}
-        <div class="job-meta">${job.recipient_name} · ${job.recipient_phone}</div>
+        ${pickupContact}
+        ${pickupNote}
+        <div class="job-meta">Deliver to: ${esc(job.recipient_name)} · ${esc(job.recipient_phone)}</div>
+        ${deliveryNote}
         ${nextLabel ? `
           <div class="job-actions">
             <button class="btn-advance" data-job-id="${job.id}" data-current="${job.status}">${nextLabel}</button>
