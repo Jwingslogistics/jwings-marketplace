@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Book a Delivery — JWings Logistics</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -96,6 +96,15 @@
   }
   .confirm-state a { display: inline-block; background: var(--orange-500); color: var(--white); padding: 12px 24px; border-radius: 10px; font-weight: 700; }
 </style>
+<link rel="manifest" href="/manifest.webmanifest" />
+<meta name="theme-color" content="#1a237e" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="JWings" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+<link rel="stylesheet" href="/shared/mobile.css" />
+<script src="/shared/pwa.js" defer></script>
 </head>
 <body>
 
@@ -218,7 +227,7 @@
 
   function estimateFee(distanceKm, deliveryType) {
     const multiplier = deliveryType === "express" ? 1.5 : deliveryType === "same_day" ? 2 : 1;
-    return Math.round((700 + 100 * distanceKm) * multiplier);
+    return Math.round(Math.max(500, 150 * distanceKm) * multiplier);
   }
 
   function updateSummary() {

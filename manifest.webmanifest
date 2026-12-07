@@ -1,0 +1,22 @@
+{
+  "name": "JWings Logistics",
+  "short_name": "JWings",
+  "description": "Shop, ship and track deliveries across Nigeria.",
+  "id": "/",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#1a237e",
+  "icons": [
+    { "src": "/assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Book a delivery", "url": "/logistics/book.html" },
+    { "name": "Track a package", "url": "/logistics/track.html" },
+    { "name": "Rider jobs", "url": "/rider/dashboard.html" }
+  ]
+}

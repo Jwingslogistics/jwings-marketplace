@@ -1,0 +1,73 @@
+/* shared/mobile.css — phone-friendly baseline for every JWings page.
+   Loaded last on each page so it overrides the page's own styles on small screens. */
+
+html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+img, video, canvas, svg { max-width: 100%; }
+a, button, input, select, textarea, label { touch-action: manipulation; }
+
+/* Keep content clear of notches / the home bar when installed as an app. */
+body { padding-bottom: env(safe-area-inset-bottom); }
+.nav { padding-top: max(var(--nav-pad-y, 0px), env(safe-area-inset-top)); }
+
+@media (max-width: 760px) {
+  body { overflow-x: hidden; }
+
+  /* Top menu: logo on the first row, links in one swipeable row beneath. */
+  .nav { flex-wrap: wrap; row-gap: 6px; padding-left: 4vw !important; padding-right: 4vw !important; padding-top: 10px !important; padding-bottom: 6px !important; }
+  .nav-links, .nav-right, .nav-actions {
+    width: 100%; flex-wrap: nowrap !important; overflow-x: auto; gap: 18px !important;
+    -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 2px 0 6px;
+  }
+  .nav-links::-webkit-scrollbar, .nav-right::-webkit-scrollbar, .nav-actions::-webkit-scrollbar { display: none; }
+  .nav-links > *, .nav-right > *, .nav-actions > * { flex: 0 0 auto; white-space: nowrap; }
+  .nav-links a, .nav-links button, .logout-btn { min-height: 40px; display: inline-flex; align-items: center; }
+
+  /* Comfortable spacing. */
+  section { padding-left: 5vw !important; padding-right: 5vw !important; }
+  h1 { font-size: clamp(22px, 6.4vw, 30px) !important; line-height: 1.2; }
+  h2 { font-size: clamp(19px, 5.4vw, 26px) !important; }
+
+  /* Forms: 16px text stops iPhones zooming in; 44px height is easy to tap. */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+  select, textarea { font-size: 16px !important; min-height: 44px; }
+  button, .btn, [role="button"], input[type="submit"], input[type="button"] { min-height: 44px; }
+  input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; }
+
+  /* Wide tables scroll sideways inside themselves instead of stretching the page. */
+  table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; white-space: nowrap; }
+
+  /* Rows of side-by-side blocks stack, popups fit the screen. */
+  .form-row, .row, .two-col, .grid-2, .grid-3, .grid-4, .stats-grid, .stat-grid { grid-template-columns: 1fr !important; }
+  .form-row, .row, .two-col { flex-direction: column; }
+  .modal, .modal-box, .modal-card, dialog { width: 94vw !important; max-width: 94vw !important; max-height: 88vh; overflow-y: auto; }
+  .modal-overlay, .overlay, .modal-backdrop { padding: 12px !important; }
+
+  /* Search boxes and button rows wrap rather than overflow. */
+  .search-box, .search-bar, .track-box, .btn-row, .actions, .filters, .tabs { flex-wrap: wrap; }
+  .tabs { overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
+  .tabs > * { flex: 0 0 auto; white-space: nowrap; }
+
+  /* Long words / tracking IDs never push the page wider. */
+  p, li, td, th, .value, .addr, .address { overflow-wrap: anywhere; }
+}
+
+@media (max-width: 420px) {
+  .panel, .card { padding-left: 14px !important; padding-right: 14px !important; }
+}
+
+/* Install-app button (added by shared/pwa.js). */
+.jw-install {
+  position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 9999;
+  display: none; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px;
+  background: #1a237e; color: #fff; font: 600 14px/1.3 Inter, system-ui, sans-serif;
+  box-shadow: 0 8px 28px rgba(15, 26, 92, .35);
+}
+.jw-install.show { display: flex; }
+.jw-install img { width: 34px; height: 34px; border-radius: 8px; background: #fff; }
+.jw-install span { flex: 1; }
+.jw-install small { display: block; font-weight: 400; opacity: .85; font-size: 12px; }
+.jw-install button { min-height: 40px; border: 0; border-radius: 10px; padding: 0 14px; font: 700 14px Inter, system-ui, sans-serif; cursor: pointer; }
+.jw-install .go { background: #f57c00; color: #fff; }
+.jw-install .no { background: transparent; color: #fff; opacity: .8; padding: 0 6px; }
+@media (min-width: 761px) { .jw-install { left: auto; width: 380px; right: 20px; } }
+@media (display-mode: standalone) { .jw-install { display: none !important; } }

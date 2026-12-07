@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Book a delivery — JWings Logistics</title>
 <link rel="icon" type="image/png" href="/assets/images/jwings-logo.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -40,6 +40,15 @@
   .submit-btn:hover { background: #e06f00; }
   .submit-btn:disabled { background: #f3b877; cursor: not-allowed; }
 </style>
+<link rel="manifest" href="/manifest.webmanifest" />
+<meta name="theme-color" content="#1a237e" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="JWings" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+<link rel="stylesheet" href="/shared/mobile.css" />
+<script src="/shared/pwa.js" defer></script>
 </head>
 <body>
 
@@ -65,32 +74,13 @@
   <div class="layout">
     <div>
       <div class="panel">
-        <h3>📍 Pickup details</h3>
+        <h3>📍 Pickup &amp; drop-off</h3>
         <div class="error-banner" id="errorBanner"></div>
         <div class="field">
           <label for="pickupAddress">Pickup address</label>
           <input type="text" id="pickupAddress" placeholder="Where should we collect the package?" required />
           <div class="geo-status" id="pickupGeoStatus"></div>
         </div>
-        <div class="row-2">
-          <div class="field">
-            <label for="pickupContactName">Pickup contact name</label>
-            <input type="text" id="pickupContactName" placeholder="Who will hand over the package?" required />
-          </div>
-          <div class="field">
-            <label for="pickupContactPhone">Pickup contact phone</label>
-            <input type="tel" id="pickupContactPhone" placeholder="0810 000 0000" required />
-          </div>
-        </div>
-        <div class="field">
-          <label for="pickupInstructions">Pickup notes (optional)</label>
-          <textarea id="pickupInstructions" rows="2" placeholder="Floor, landmark, gate code, who to ask for..."></textarea>
-          <div class="geo-status">We filled in your details. Change them if someone else will hand over the package.</div>
-        </div>
-      </div>
-
-      <div class="panel">
-        <h3>🏁 Delivery details</h3>
         <div class="field">
           <label for="dropoffAddress">Drop-off address</label>
           <input type="text" id="dropoffAddress" placeholder="Where is it going?" required />
@@ -124,7 +114,7 @@
           <input type="number" id="weight" min="0.1" step="0.1" value="1" required />
         </div>
         <div class="field">
-          <label for="instructions">Delivery instructions (optional)</label>
+          <label for="instructions">Special instructions (optional)</label>
           <textarea id="instructions" rows="2" placeholder="Handle with care, call on arrival, etc."></textarea>
         </div>
       </div>
@@ -189,7 +179,7 @@
   }
   function estimateFee(distanceKm, deliveryType) {
     const multiplier = deliveryType === "express" ? 1.5 : deliveryType === "same_day" ? 2 : 1;
-    return Math.round((700 + 100 * distanceKm) * multiplier);
+    return Math.round(Math.max(500, 150 * distanceKm) * multiplier);
   }
 
   function updateSummary() {
@@ -276,18 +266,11 @@
     const dropoffAddress = document.getElementById("dropoffAddress").value.trim();
     const recipientName = document.getElementById("recipientName").value.trim();
     const recipientPhone = document.getElementById("recipientPhone").value.trim();
-    const pickupContactName = document.getElementById("pickupContactName").value.trim();
-    const pickupContactPhone = document.getElementById("pickupContactPhone").value.trim();
-    const pickupInstructions = document.getElementById("pickupInstructions").value.trim();
     const weight = parseFloat(document.getElementById("weight").value) || 1;
     const instructions = document.getElementById("instructions").value.trim();
 
-    if (!pickupAddress || !pickupContactName || !pickupContactPhone) {
-      showError("Please fill in the pickup address and the pickup contact's name and phone number.");
-      return;
-    }
-    if (!dropoffAddress || !recipientName || !recipientPhone) {
-      showError("Please fill in the drop-off address and the recipient's name and phone number.");
+    if (!pickupAddress || !dropoffAddress || !recipientName || !recipientPhone) {
+      showError("Please fill in the pickup, drop-off and recipient details.");
       return;
     }
     if (!pickupCoords || !dropoffCoords) {
@@ -309,9 +292,6 @@
         pickup_address: pickupAddress,
         pickup_lat: pickupCoords.lat,
         pickup_lng: pickupCoords.lng,
-        pickup_contact_name: pickupContactName,
-        pickup_contact_phone: pickupContactPhone,
-        pickup_instructions: pickupInstructions || null,
         dropoff_address: dropoffAddress,
         dropoff_lat: dropoffCoords.lat,
         dropoff_lng: dropoffCoords.lng,
@@ -358,17 +338,6 @@
   });
 
   updateSummary();
-
-  // Most people book their own pickup, so start with their details (they can change them).
-  (async function prefillPickupContact() {
-    try {
-      const profile = await window.JWingsDB.getMyProfile(session.access_token);
-      const nameInput = document.getElementById("pickupContactName");
-      const phoneInput = document.getElementById("pickupContactPhone");
-      if (profile && !nameInput.value) nameInput.value = profile.full_name || "";
-      if (profile && !phoneInput.value) phoneInput.value = profile.phone || "";
-    } catch (err) { /* leave the fields empty */ }
-  })();
 </script>
 </body>
 </html>
