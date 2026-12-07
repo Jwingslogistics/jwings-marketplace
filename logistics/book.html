@@ -179,7 +179,7 @@
   }
   function estimateFee(distanceKm, deliveryType) {
     const multiplier = deliveryType === "express" ? 1.5 : deliveryType === "same_day" ? 2 : 1;
-    return Math.round((700 + 100 * distanceKm) * multiplier);
+    return Math.round(Math.max(500, 150 * distanceKm) * multiplier);
   }
 
   function updateSummary() {
