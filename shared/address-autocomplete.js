@@ -151,5 +151,44 @@
     window.addEventListener("scroll", () => { if (box.classList.contains("open")) place(); }, true);
   }
 
-  window.JWingsAddress = { attach };
+  // "Use my current location": asks the phone for its GPS position, turns it into a readable
+  // address, and hands both to the page.
+  //   JWingsAddress.locate(buttonEl, statusEl, (r) => { r = { lat, lng, place|null, in_akure } })
+  function locate(btn, statusEl, onResult) {
+    if (!btn || btn.dataset.jwLocate) return;
+    btn.dataset.jwLocate = "1";
+    const idle = btn.textContent;
+    function say(msg, kind) {
+      if (!statusEl) return;
+      statusEl.textContent = msg;
+      statusEl.className = "geo-status" + (kind ? " " + kind : "");
+    }
+    function done() { btn.disabled = false; btn.textContent = idle; }
+
+    btn.addEventListener("click", function () {
+      if (!navigator.geolocation) { say("This phone or browser can't share its location. Please type the address.", "err"); return; }
+      btn.disabled = true; btn.textContent = "Finding your location…"; say("");
+      navigator.geolocation.getCurrentPosition(async function (pos) {
+        const lat = pos.coords.latitude, lng = pos.coords.longitude;
+        let place = null, inAkure = null;
+        try {
+          btn.textContent = "Finding your address…";
+          const res = await fetch(FN, { method: "POST", headers: authHeaders(), body: JSON.stringify({ reverse: true, lat: lat, lng: lng }) });
+          if (res.ok) { const d = await res.json(); place = d.place || null; inAkure = d.in_akure; }
+        } catch (e) { /* the coordinates alone are still usable */ }
+        done();
+        onResult({ lat: lat, lng: lng, accuracy: pos.coords.accuracy, place: place, in_akure: inAkure });
+      }, function (err) {
+        done();
+        const msg = err && err.code === 1
+          ? "Location is blocked. Allow location for this site in your browser or phone settings, then tap again."
+          : err && err.code === 3
+            ? "Couldn't get your location in time. Move to an open area and try again, or type the address."
+            : "Couldn't get your location. Please type the address instead.";
+        say(msg, "err");
+      }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+    });
+  }
+
+  window.JWingsAddress = { attach, locate };
 })();

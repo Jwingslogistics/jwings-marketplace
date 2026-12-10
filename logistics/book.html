@@ -15,6 +15,9 @@
   .field .geo-status { font-size: 11.5px; color: var(--muted); margin-top: 5px; min-height: 14px; }
   .field .geo-status.ok { color: var(--success); }
   .field .geo-status.err { color: var(--danger); }
+  .locate-btn { margin-top: 8px; padding: 10px 14px; min-height: 44px; border: 1.5px solid var(--navy-700, #1a237e); background: #fff; color: var(--navy-700, #1a237e); border-radius: 10px; font-weight: 700; font-size: 13.5px; cursor: pointer; font-family: inherit; }
+  .locate-btn:disabled { opacity: .6; cursor: wait; }
+  .hint-small { font-size: 11.5px; color: var(--muted, #666a80); margin-top: 5px; }
   .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
   @media (max-width: 520px) { .row-2 { grid-template-columns: 1fr; } }
 
@@ -104,6 +107,8 @@
           <label for="dropoffAddress">Drop-off address</label>
           <input type="text" id="dropoffAddress" placeholder="Where is it going?" required />
           <div class="geo-status" id="dropoffGeoStatus"></div>
+          <button type="button" id="dropoffLocateBtn" class="locate-btn">📍 Use my current location</button>
+          <div class="hint-small">Receiving this delivery yourself? Tap to use where you are now.</div>
         </div>
         <div class="row-2">
           <div class="field">
@@ -260,6 +265,20 @@
           onResolved({ lat: s.lat, lng: s.lng });
           updateSummary();
         },
+      });
+    }
+
+    // "Use my current location" on the drop-off box (for the person receiving the delivery).
+    if (window.JWingsAddress && inputId === "dropoffAddress") {
+      window.JWingsAddress.locate(document.getElementById("dropoffLocateBtn"), status, (r) => {
+        clearTimeout(debounceTimer);
+        const text = r.place && r.place.label ? r.place.label : "My current location";
+        input.value = text;
+        input.dataset.pickedValue = text; // exact GPS point: skip the normal address lookup
+        onResolved({ lat: r.lat, lng: r.lng });
+        status.textContent = r.place ? "✓ Using your current location" : "✓ Using your current location (couldn't read the street name — add landmarks for the rider)";
+        status.className = "geo-status ok";
+        updateSummary();
       });
     }
   }
